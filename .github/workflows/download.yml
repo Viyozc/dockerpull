@@ -1,0 +1,26 @@
+name: Download and Package LiteLLM Image
+
+on:
+  workflow_dispatch: # 支持手动点击按钮触发
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull LiteLLM Image
+        run: |
+          # 拉取指定的镜像
+          docker pull litellm/litellm:latest
+
+      - name: Save Docker Image to Tar
+        run: |
+          # 将镜像保存为 tar 文件，并进行 gzip 压缩以减小体积
+          docker save litellm/litellm:latest | gzip > litellm_latest.tar.gz
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: litellm-docker-image
+          path: litellm_latest.tar.gz
+          retention-days: 1 # 产物保留1天，节省你的仓库空间
